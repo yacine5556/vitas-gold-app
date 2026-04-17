@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitas Gold</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://static.onclicka.com/js/onclicka.js"></script>
+    <style>
+        :root { --primary: #ffcc00; --bg: #000000; --card: #111111; --text: #ffffff; }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+        .header { background: var(--card); padding: 30px; text-align: center; border-radius: 0 0 25px 25px; border-bottom: 2px solid var(--primary); }
+        .balance-label { font-size: 14px; color: #888; margin-top: 5px; }
+        .balance-value { font-size: 48px; font-weight: bold; color: var(--primary); margin: 10px 0; }
+        .main-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .btn-ad { background: var(--primary); color: #000; border: none; padding: 20px; border-radius: 15px; font-weight: bold; width: 100%; font-size: 22px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3); }
+        .nav { background: var(--card); display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #222; }
+        .nav-item { color: #888; font-size: 12px; text-align: center; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 20px; display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div id="uName" style="font-weight: bold; opacity: 0.9;">مرحباً بك</div>
+    <div class="balance-value" id="bal">0.0000</div>
+    <div class="balance-label">رصيد الأرباح (USD)</div>
+</div>
+
+<div class="main-content">
+    <button class="btn-ad" onclick="showAd()">اضغط للربح من الإعلان 💰</button>
+</div>
+
+<div class="nav">
+    <div class="nav-item active"><span class="nav-icon">💰</span>الأرباح</div>
+    <div class="nav-item" onclick="alert('المهام ستتوفر قريباً')"><span class="nav-icon">📜</span>مهام</div>
+    <div class="nav-item" onclick="alert('الحد الأدنى للسحب 5$')"><span class="nav-icon">💳</span>سحب</div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    
+    // إعداد البيانات
+    let balance = parseFloat(localStorage.getItem('vgold_bal')) || 0;
+    document.getElementById('bal').innerText = balance.toFixed(4);
+    document.getElementById('uName').innerText = "مرحباً، " + (tg.initDataUnsafe?.user?.first_name || "المستخدم");
+
+    // معرف الإعلان الجديد الخاص بك
+    const MY_ZONE_ID = 436895; 
+
+    function showAd() {
+        if (typeof window.onclicka !== 'undefined') {
+            window.onclicka('show', { zoneId: MY_ZONE_ID });
+        } else {
+            alert("نظام الأرباح قيد التحميل.. حاول مجدداً");
+        }
+    }
+
+    // إضافة الربح عند إغلاق الإعلان
+    window.onclicka('onAdCompleted', () => {
+        balance += 0.0015; // مقدار الربح لكل إعلان
+        localStorage.setItem('vgold_bal', balance);
+        document.getElementById('bal').innerText = balance.toFixed(4);
+        tg.HapticFeedback.notificationOccurred('success');
+    });
+</script>
+</body>
+</html>
